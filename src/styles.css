@@ -1,0 +1,272 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.16 0.006 70);
+  --foreground: oklch(0.96 0.01 85);
+
+  --card: oklch(0.2 0.007 70);
+  --card-foreground: oklch(0.96 0.01 85);
+
+  --popover: oklch(0.2 0.007 70);
+  --popover-foreground: oklch(0.96 0.01 85);
+
+  --primary: oklch(0.79 0.12 85);
+  --primary-foreground: oklch(0.16 0.01 70);
+
+  --secondary: oklch(0.26 0.008 70);
+  --secondary-foreground: oklch(0.96 0.01 85);
+
+  --muted: oklch(0.26 0.008 70);
+  --muted-foreground: oklch(0.72 0.02 85);
+
+  --accent: oklch(0.79 0.12 85);
+  --accent-foreground: oklch(0.16 0.01 70);
+
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 85);
+
+  --border: oklch(0.35 0.02 80 / 35%);
+  --input: oklch(0.35 0.02 80 / 25%);
+  --ring: oklch(0.79 0.12 85);
+
+  --gold: oklch(0.79 0.12 85);
+  --gold-bright: oklch(0.88 0.1 90);
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --gradient-gold: linear-gradient(135deg, oklch(0.72 0.13 80), oklch(0.9 0.1 92));
+  --shadow-gold: 0 10px 40px -12px oklch(0.79 0.12 85 / 35%);
+  --shadow-elegant: 0 24px 60px -24px oklch(0 0 0 / 70%);
+}
+
+.dark {
+  --background: oklch(0.16 0.006 70);
+  --foreground: oklch(0.96 0.01 85);
+  --card: oklch(0.2 0.007 70);
+  --card-foreground: oklch(0.96 0.01 85);
+  --popover: oklch(0.2 0.007 70);
+  --popover-foreground: oklch(0.96 0.01 85);
+  --primary: oklch(0.79 0.12 85);
+  --primary-foreground: oklch(0.16 0.01 70);
+  --secondary: oklch(0.26 0.008 70);
+  --secondary-foreground: oklch(0.96 0.01 85);
+  --muted: oklch(0.26 0.008 70);
+  --muted-foreground: oklch(0.72 0.02 85);
+  --accent: oklch(0.79 0.12 85);
+  --accent-foreground: oklch(0.16 0.01 70);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 85);
+  --border: oklch(0.35 0.02 80 / 35%);
+  --input: oklch(0.35 0.02 80 / 25%);
+  --ring: oklch(0.79 0.12 85);
+  --gold: oklch(0.79 0.12 85);
+  --gold-bright: oklch(0.88 0.1 90);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  /*
+   * Fix mobile scroll compositing artifacts (ghost / duplicate elements during
+   * momentum scroll on iOS and Android).
+   *
+   * 1. Promote the fixed header to its own GPU compositor layer.
+   *    Without this, backdrop-blur on the header can interfere with the
+   *    compositing layers that Framer Motion creates for opacity/transform
+   *    animations, causing content to appear duplicated while scrolling.
+   */
+  header {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+
+  /*
+   * 2. Isolate each <section>'s compositing context so Framer Motion
+   *    animation layers are scoped to their parent section and cannot
+   *    "bleed" visual artifacts into adjacent sections during fast scroll.
+   */
+  main > section {
+    isolation: isolate;
+  }
+
+  /*
+   * 3. Prevent the browser from rendering the back-face of compositing
+   *    layers created by Framer Motion. This eliminates the "flicker" or
+   *    "double image" that appears when layers are promoted/demoted during
+   *    momentum scroll on mobile.
+   */
+  main > section > * {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+/* ─── Gold shimmer sweep on CTA buttons ──────────────────────────────────── */
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset-y: 0;
+  left: -80%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  animation: gold-sweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes gold-sweep {
+  0%        { left: -80%;  }
+  45%, 100% { left: 130%;  }
+}
+
+/* ─── Subtle gold ambient glow at section tops ────────────────────────────── */
+.section-glow-top {
+  background-image: radial-gradient(
+    ellipse 90% 40% at 50% 0%,
+    oklch(0.79 0.12 85 / 5%) 0%,
+    transparent 70%
+  );
+}
+.section-glow-bottom {
+  background-image: radial-gradient(
+    ellipse 90% 40% at 50% 100%,
+    oklch(0.79 0.12 85 / 5%) 0%,
+    transparent 70%
+  );
+}
+
+/* ─── Golden border glow on section dividers ─────────────────────────────── */
+.border-gold-glow {
+  border-top-color: oklch(0.79 0.12 85 / 20%);
+  box-shadow: 0 -1px 0 0 oklch(0.79 0.12 85 / 12%);
+}
+
+/* ─── Pulsing glow that follows the SVG star shape (not a box) ───────────── */
+/* box-shadow creates a rectangle; filter:drop-shadow traces the actual path  */
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 0px   oklch(0.79 0.12 85 / 0%)); }
+  50%       { filter: drop-shadow(0 0 6px   oklch(0.79 0.12 85 / 95%)); }
+}
+.icon-glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+@utility text-gradient-gold {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  /* Prevent iOS/Android scroll ghosting ("mirrored" duplicate text) by
+     promoting the clipped-text element to its own compositing layer. */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: inline-block;
+}
+
+@utility bg-gradient-gold {
+  background-image: var(--gradient-gold);
+}
+
+@utility shadow-gold {
+  box-shadow: var(--shadow-gold);
+}
+
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+
+/* ─── Card Fan Carousel layout ───────────────────────────────────────────── */
+.fan-layout {
+  position: relative;
+  height: 22rem;
+}
+@media (min-width: 480px)  { .fan-layout { height: 26rem; } }
+@media (min-width: 640px)  { .fan-layout { height: 28rem; } }
+@media (min-width: 768px)  { .fan-layout { height: 34rem; } }
+@media (min-width: 1024px) { .fan-layout { height: 38rem; } }
+
+.fan-card {
+  position: absolute;
+  width: 8.5rem;
+  height: 13rem;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+  transform-origin: center center;
+  cursor: pointer;
+  border: 1.5px solid oklch(0.79 0.12 85 / 15%);
+  transition: border-color 0.3s;
+}
+.fan-card:hover {
+  border-color: oklch(0.79 0.12 85 / 45%);
+}
+@media (min-width: 480px)  { .fan-card { width: 10rem;   height: 15rem;   } }
+@media (min-width: 640px)  { .fan-card { width: 11.5rem; height: 17rem;   } }
+@media (min-width: 768px)  { .fan-card { width: 13rem;   height: 19.5rem; } }
+@media (min-width: 1024px) { .fan-card { width: 15rem;   height: 22.5rem; } }
